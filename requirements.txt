@@ -1,4 +1,5 @@
 # Dependances principales du systeme de comptage d'EDP
-ultralytics>=8.0.20      # YOLOv8 : detection et suivi
+ultralytics>=8.0.20      # YOLOv8 : detection, suivi (ByteTrack) et entrainement
 opencv-python>=4.8.0     # capture video et traitement d'image
 numpy>=1.24              # calcul numerique
+PyYAML>=6.0              # lecture de la configuration
