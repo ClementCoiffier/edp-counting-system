@@ -1,0 +1,12 @@
+# Configuration du systeme de comptage d'EDP (version initiale)
+source: 0
+model: models/yolov8n.pt
+
+detection:
+  confidence: 0.4
+  target_classes: [1, 3]     # 1 = bicycle, 3 = motorcycle
+  tracker: bytetrack.yaml
+
+counting_line:
+  start: [320, 0]
+  end: [320, 480]
