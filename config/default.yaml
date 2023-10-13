@@ -10,3 +10,7 @@ detection:
 counting_line:
   start: [320, 0]
   end: [320, 480]
+
+processing:
+  resize: [640, 480]
+  frame_skip: 2
