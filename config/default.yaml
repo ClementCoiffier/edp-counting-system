@@ -1,16 +1,33 @@
-# Configuration du systeme de comptage d'EDP (version initiale)
+# ============================================================
+# Configuration par defaut du systeme de comptage d'EDP
+# ============================================================
+
+# Source video : 0 = webcam, ou chemin vers un fichier video
 source: 0
+
+# Modele YOLOv8 : modele COCO pre-entraine ou modele EDP custom
 model: models/yolov8n.pt
 
 detection:
-  confidence: 0.4
-  target_classes: [1, 3]     # 1 = bicycle, 3 = motorcycle
-  tracker: bytetrack.yaml
+  confidence: 0.4            # seuil de confiance minimal des detections
+  # Classes COCO correspondant aux EDP : 1 = bicycle, 3 = motorcycle
+  target_classes: [1, 3]
+  tracker: bytetrack.yaml    # tracker Ultralytics (ByteTrack)
 
+# Ligne de comptage : deux points (x, y) en pixels dans l'image redimensionnee.
+# Un EDP est compte lorsque son centre franchit ce segment.
 counting_line:
   start: [320, 0]
   end: [320, 480]
 
 processing:
-  resize: [640, 480]
-  frame_skip: 2
+  resize: [640, 480]         # redimensionnement des images (largeur, hauteur)
+  frame_skip: 2              # ne traiter qu'une image sur N (gain de performance)
+
+storage:
+  output_dir: output         # dossier des fichiers de comptage (CSV)
+  sampling_minutes: 60       # periode d'agregation des comptages (statistiques)
+
+display:
+  view: true                 # afficher la fenetre de visualisation
+  show_fps: true             # afficher le nombre d'images par seconde
