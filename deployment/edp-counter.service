@@ -1,0 +1,16 @@
+# Service systemd pour lancer le comptage d'EDP au demarrage.
+# Copier dans /etc/systemd/system/ puis :
+#   sudo systemctl enable --now edp-counter
+[Unit]
+Description=Comptage d'EDP par vision (YOLOv8)
+After=network.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/edp-counting-system
+ExecStart=/home/pi/edp-counting-system/.venv/bin/python scripts/run_count.py --source 0 --no-view
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
