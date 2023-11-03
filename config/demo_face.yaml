@@ -1,0 +1,25 @@
+# Profil de demonstration : videos "Face" (EDP venant vers la camera).
+# La ligne de comptage est HORIZONTALE, au milieu de l'image redimensionnee.
+source: 0
+model: yolov8n.pt            # telecharge automatiquement au premier lancement
+
+detection:
+  confidence: 0.3
+  target_classes: [1, 3]     # 1 = velo, 3 = moto (EDP)
+  tracker: bytetrack.yaml
+
+counting_line:
+  start: [0, 240]
+  end: [640, 240]
+
+processing:
+  resize: [640, 480]
+  frame_skip: 2
+
+storage:
+  output_dir: output
+  sampling_minutes: 60
+
+display:
+  view: true
+  show_fps: true
