@@ -56,3 +56,105 @@ Le principe est un pipeline de vision en temps réel :
 ```
 
 `pipeline.py` orchestre l'ensemble, `config.py` lit les paramètres depuis `config/default.yaml`, et `cli.py` expose l'outil en ligne de commande. La logique de comptage (`geometry.py`, `counter.py`) ne dépend d'aucune bibliothèque lourde, ce qui la rend rapide à **tester unitairement**.
+
+## Installation
+
+Prérequis : **Python 3.9+**.
+
+```bash
+git clone <url-du-dépôt> edp-counting-system
+cd edp-counting-system
+python3 -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Un modèle YOLOv8 pré-entraîné (`yolov8n.pt`) est téléchargé automatiquement au premier lancement, ou placez votre propre modèle dans `models/`.
+
+## Utilisation
+
+Comptage sur un fichier vidéo :
+
+```bash
+python scripts/run_count.py --source data/videos/3bikes.mp4
+```
+
+Comptage en direct sur la caméra :
+
+```bash
+python scripts/run_count.py --source 0
+```
+
+Sans affichage (fonctionnement sans écran, ex. sur Raspberry Pi) :
+
+```bash
+python scripts/run_count.py --source 0 --no-view
+```
+
+Options principales : `--config` (fichier YAML), `--source` (vidéo ou index caméra), `--model` (modèle YOLOv8), `--no-view` (désactive la fenêtre). Appuyez sur `q` pour quitter la fenêtre de visualisation.
+
+Les résultats sont écrits dans `output/events.csv` (un passage par ligne) et `output/summary.csv` (comptages agrégés par période).
+
+## Configuration
+
+Tout se règle dans `config/default.yaml` : source vidéo, modèle, seuil de confiance, **classes cibles**, **position de la ligne de comptage**, redimensionnement, saut d'images, période d'agrégation et options d'affichage. Par exemple, pour ne compter que les vélos, mettez `target_classes: [1]` ; pour déplacer la ligne, ajustez `counting_line.start` / `counting_line.end`.
+
+## Entraînement d'un modèle EDP
+
+Les modèles COCO reconnaissent déjà `bicycle` et `motorcycle`, mais un modèle **spécialisé** améliore la détection des EDP dans les conditions réelles. Préparez un jeu de données au format Ultralytics (images + labels + `data.yaml`), puis :
+
+```bash
+# 1. Extraire des images de vos vidéos pour les annoter
+python scripts/record_dataset.py --source data/videos/bike.mp4 --every 15
+
+# 2. Entraîner (après annotation du dataset)
+python scripts/train_model.py --data data/datasets/edp/data.yaml --epochs 100
+
+# 3. Le meilleur modèle est produit dans runs/detect/edp/weights/best.pt
+```
+
+## Déploiement sur Raspberry Pi 5
+
+Le système est prévu pour un **Raspberry Pi 5** + caméra, formant un dispositif autonome et bon marché. Sur CPU ARM, exportez le modèle au format **NCNN** pour de meilleures performances :
+
+```bash
+python scripts/export_model.py --model models/best.pt --format ncnn
+```
+
+Un service **systemd** (`deployment/edp-counter.service`) permet de lancer le comptage automatiquement au démarrage. Voir `deployment/raspberry_pi.md` pour la procédure complète.
+
+## Tests
+
+Le cœur logique (géométrie, comptage, stockage) est couvert par des tests unitaires rapides, sans dépendance à YOLO/torch :
+
+```bash
+pip install pytest
+PYTHONPATH=src pytest -q
+```
+
+## Structure du dépôt
+
+```
+edp-counting-system/
+├── config/default.yaml          # paramètres (source, modèle, ligne, classes…)
+├── src/edp_counter/             # package principal
+│   ├── geometry.py              # primitives de franchissement de ligne
+│   ├── counter.py               # comptage des passages (LineCounter)
+│   ├── detector.py              # détection + suivi YOLOv8 / ByteTrack
+│   ├── pipeline.py              # orchestration du traitement vidéo
+│   ├── storage.py               # journalisation + agrégation CSV
+│   ├── visualization.py         # affichage (boîtes, ligne, compteurs)
+│   ├── config.py / cli.py / fps.py
+│   └── __main__.py
+├── scripts/                     # run_count, train_model, export_model, record_dataset
+├── deployment/                  # Raspberry Pi : notes, service systemd, install.sh
+├── experiments/                 # prototypes initiaux (archive)
+├── tests/                       # tests unitaires du cœur logique
+├── docs/                        # architecture & utilisation
+├── data/  models/  output/      # données lourdes et sorties (exclues du dépôt)
+├── requirements.txt / pyproject.toml / LICENSE
+└── README.md
+```
+
+---
+
+*Projet de recherche EDP — JUNIA / ISEN Bordeaux (2023). Partie logicielle de Clément Coiffier.*
