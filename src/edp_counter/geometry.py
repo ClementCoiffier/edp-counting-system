@@ -41,3 +41,20 @@ def has_crossed(a: Point, b: Point, p_prev: Point, p_curr: Point) -> int:
     if (s_prev > 0) == (s_curr > 0):
         return 0
     return 1 if s_prev < 0 else -1
+
+
+def centered_line(orientation: str, width: int, height: int):
+    """Retourne les deux extremites d'une ligne de comptage centree.
+
+    - ``"vertical"``   : ligne verticale au milieu (passage horizontal, EDP se
+      deplacant de gauche a droite) ;
+    - ``"horizontal"`` : ligne horizontale au milieu (passage vertical, EDP se
+      deplacant de haut en bas).
+    """
+    if orientation == "vertical":
+        x = width // 2
+        return (x, 0), (x, height)
+    if orientation == "horizontal":
+        y = height // 2
+        return (0, y), (width, y)
+    raise ValueError(f"Orientation inconnue : {orientation!r}")

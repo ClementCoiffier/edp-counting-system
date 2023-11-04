@@ -23,3 +23,13 @@ def test_crossing_detected_both_directions():
 def test_no_crossing_when_same_side():
     a, b = (5, 0), (5, 10)
     assert has_crossed(a, b, (1, 5), (2, 5)) == 0
+
+
+def test_centered_line_vertical():
+    from edp_counter.geometry import centered_line
+    assert centered_line("vertical", 640, 480) == ((320, 0), (320, 480))
+
+
+def test_centered_line_horizontal():
+    from edp_counter.geometry import centered_line
+    assert centered_line("horizontal", 640, 480) == ((0, 240), (640, 240))
