@@ -6,3 +6,4 @@
 # Scripts Windows : conserver les fins de ligne CRLF
 *.bat text eol=crlf
 *.ps1 text eol=crlf
+*.pdf binary
