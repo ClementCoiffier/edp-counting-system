@@ -1,5 +1,5 @@
-# Profil de demonstration : videos "Face" (EDP venant vers la camera).
-# La ligne de comptage est HORIZONTALE, au milieu de l'image redimensionnee.
+# Profil de demonstration : videos "Face".
+# Les passages etant lateraux (gauche/droite), la ligne de comptage est VERTICALE.
 source: 0
 model: yolov8n.pt            # telecharge automatiquement au premier lancement
 
@@ -9,8 +9,8 @@ detection:
   tracker: bytetrack.yaml
 
 counting_line:
-  start: [0, 240]
-  end: [640, 240]
+  start: [320, 0]
+  end: [320, 480]
 
 processing:
   resize: [640, 480]

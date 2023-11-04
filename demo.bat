@@ -60,17 +60,7 @@ if "!video!"=="" (
     exit /b 1
 )
 
-REM --- 4. Sens de deplacement des EDP a l'ecran ---
-echo.
-echo Dans quel sens les EDP se deplacent-ils a l'ecran ?
-echo    1^) horizontalement  (gauche - droite)   -^> ligne de comptage verticale
-echo    2^) verticalement    (haut - bas)        -^> ligne de comptage horizontale
-set /p sens="Choix 1/2 (Entree = par defaut selon le dossier) : "
-set "orient="
-if "!sens!"=="1" set "orient=--orientation vertical"
-if "!sens!"=="2" set "orient=--orientation horizontal"
-
-REM --- 5. Profil de config par defaut selon l'orientation du dossier ---
+REM --- 4. Profil de config selon le dossier (ligne verticale dans tous les cas) ---
 if /i "!cat!"=="Face" (
     set "config=config\demo_face.yaml"
 ) else (
@@ -79,10 +69,10 @@ if /i "!cat!"=="Face" (
 
 echo.
 echo Analyse de : !video!
-echo Profil      : !config!  !orient!
+echo Profil      : !config!  (ligne de comptage verticale)
 echo Astuce      : appuyez sur Q dans la fenetre video pour arreter.
 echo.
-".venv\Scripts\python.exe" scripts\run_count.py --source "!video!" --config "!config!" !orient!
+".venv\Scripts\python.exe" scripts\run_count.py --source "!video!" --config "!config!"
 
 echo.
 echo Comptage termine. Resultats dans le dossier output\.
